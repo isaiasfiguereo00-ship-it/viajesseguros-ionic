@@ -1,0 +1,92 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mis viajes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- GESTO 2: PULL-TO-REFRESH (ion-refresher) -->
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar tus viajes"
+      refreshingSpinner="crescent"
+      refreshingText="Actualizando historial...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- COMPONENTE 1: ion-card con el resumen -->
+  <ion-card color="primary" class="tarjeta-resumen">
+    <ion-card-header>
+      <ion-card-subtitle>Resumen de noviembre</ion-card-subtitle>
+      <ion-card-title>RD$ {{ totalGastado }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="resumen-datos">
+        <div><strong>{{ viajes.length }}</strong><span>viajes</span></div>
+        <div><strong>{{ promedioEstrellas }}</strong><span>estrellas promedio</span></div>
+        <div><strong>0</strong><span>alertas SOS</span></div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <p class="ayuda">
+    <ion-icon name="information-circle-outline"></ion-icon>
+    Desliza un viaje a la izquierda para borrarlo · mantén presionado para más opciones
+  </p>
+
+  <!-- COMPONENTE 2 y 3: ion-list + ion-item-sliding -->
+  <ion-list>
+    @for (v of viajes; track v.id) {
+      <!-- GESTO 1: SWIPE PARA ELIMINAR (ion-item-sliding) -->
+      <ion-item-sliding #deslizable (ionSwipe)="alDeslizar(v)">
+        <!-- Deslizar a la derecha: repetir viaje -->
+        <ion-item-options side="start">
+          <ion-item-option color="success" (click)="repetir(v, deslizable)">
+            <ion-icon slot="top" name="refresh"></ion-icon>
+            Repetir
+          </ion-item-option>
+        </ion-item-options>
+
+        <!-- GESTO 4: LONG-PRESS para menú contextual -->
+        <ion-item appLongPress (longPress)="menuContextual(v)">
+          <ion-avatar slot="start" class="avatar-vehiculo" [class.moto]="v.vehiculo === 'Moto'">
+            <ion-icon [name]="v.vehiculo === 'Moto' ? 'bicycle' : 'car-sport'"></ion-icon>
+          </ion-avatar>
+          <ion-label>
+            <h3>{{ v.destino }}</h3>
+            <p>{{ v.fecha }} · {{ v.chofer }}</p>
+            <p class="estrellas">{{ estrellasTexto(v.estrellas) }}</p>
+          </ion-label>
+          <ion-note slot="end" color="dark">RD$ {{ v.monto }}</ion-note>
+        </ion-item>
+
+        <!-- Deslizar a la izquierda: eliminar (expandable = si deslizas hasta el final se borra solo) -->
+        <ion-item-options side="end">
+          <ion-item-option color="danger" [expandable]="true" (click)="eliminar(v)">
+            <ion-icon slot="top" name="trash"></ion-icon>
+            Eliminar
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      <ion-item>
+        <ion-label class="ion-text-center" color="medium">
+          No tienes viajes. Desliza hacia abajo para cargar.
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <div class="espacio-fab"></div>
+
+  <!-- COMPONENTE 4: ion-fab para pedir otro viaje -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="irAPedir()" aria-label="Pedir un viaje nuevo">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

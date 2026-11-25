@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Pedir viaje</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- GESTO 2: PULL-TO-REFRESH (ion-refresher) -->
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para buscar choferes"
+      refreshingSpinner="crescent"
+      refreshingText="Buscando choferes cerca...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- COMPONENTE 1: ion-card con el mapa -->
+  <ion-card class="tarjeta-mapa">
+    <!-- GESTO 3: PINCH/ZOOM sobre la imagen del mapa -->
+    <div class="mapa" appPinchZoom (zoomCambio)="zoom = $event">
+      <img src="assets/img/mapa.svg" alt="Mapa de la zona con tu ubicación y los choferes cerca" />
+      <ion-chip class="chip-zoom" color="dark">
+        <ion-icon name="search-outline"></ion-icon>
+        <ion-label>{{ zoom }}x</ion-label>
+      </ion-chip>
+    </div>
+
+    <ion-card-header>
+      <ion-card-subtitle>
+        <ion-icon name="shield-checkmark" color="success"></ion-icon>
+        {{ choferesCerca }} choferes verificados cerca · actualizado {{ actualizado }}
+      </ion-card-subtitle>
+      <ion-card-title>¿A dónde vas?</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-searchbar
+        placeholder="Buscar destino"
+        [(ngModel)]="busqueda"
+        [debounce]="200"
+        [animated]="true">
+      </ion-searchbar>
+
+      <ion-segment [(ngModel)]="vehiculo">
+        <ion-segment-button value="Carro">
+          <ion-icon name="car-sport-outline"></ion-icon>
+          <ion-label>Carro</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="Moto">
+          <ion-icon name="bicycle-outline"></ion-icon>
+          <ion-label>Moto (-40%)</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- COMPONENTE 2: ion-list de destinos -->
+  <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-label>Destinos recientes</ion-label>
+    </ion-list-header>
+
+    @for (d of destinosFiltrados; track d.id) {
+      <ion-item button [detail]="true" (click)="pedirViaje(d)">
+        <ion-icon slot="start" name="location" color="primary"></ion-icon>
+        <ion-label>
+          <h3>{{ d.nombre }}</h3>
+          <p>{{ d.direccion }}</p>
+        </ion-label>
+        <ion-note slot="end" color="dark">RD$ {{ precio(d) }}</ion-note>
+      </ion-item>
+    } @empty {
+      <ion-item>
+        <ion-label class="ion-text-center" color="medium">No hay destinos con ese nombre</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <div class="espacio-fab"></div>
+
+  <!-- COMPONENTE 3: ion-fab de seguridad -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="danger" aria-label="Opciones de seguridad">
+      <ion-icon name="shield-half-outline"></ion-icon>
+    </ion-fab-button>
+    <ion-fab-list side="top">
+      <ion-fab-button color="danger" (click)="sos()" aria-label="Botón SOS">
+        <ion-icon name="alert-circle"></ion-icon>
+      </ion-fab-button>
+      <ion-fab-button color="secondary" (click)="compartirUbicacion()" aria-label="Compartir ubicación">
+        <ion-icon name="share-social"></ion-icon>
+      </ion-fab-button>
+      <ion-fab-button color="success" (click)="llamar911()" aria-label="Llamar al 911">
+        <ion-icon name="call"></ion-icon>
+      </ion-fab-button>
+    </ion-fab-list>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,63 @@
+.tarjeta-resumen ion-card-title {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.resumen-datos {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    font-size: 20px;
+  }
+
+  span {
+    font-size: 12px;
+    opacity: 0.85;
+  }
+}
+
+.ayuda {
+  margin: 4px 16px 0;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    vertical-align: middle;
+  }
+}
+
+.avatar-vehiculo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--ion-color-primary-rgb), 0.15);
+  color: var(--ion-color-primary);
+  font-size: 22px;
+
+  &.moto {
+    background: rgba(var(--ion-color-warning-rgb), 0.2);
+    color: var(--ion-color-warning-shade);
+  }
+}
+
+.estrellas {
+  color: #f5a623 !important;
+  letter-spacing: 1px;
+}
+
+/* Respuesta visual mientras se mantiene presionado (long-press) */
+ion-item.presionando {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+  transition: background 0.6s;
+}
+
+.espacio-fab {
+  height: 80px;
+}

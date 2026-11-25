@@ -1,0 +1,68 @@
+<ion-app>
+  <!-- ion-split-pane: en tablet/PC (pantalla ancha) el menú queda fijo a la izquierda -->
+  <ion-split-pane contentId="main-content" when="md">
+    <!-- MENÚ LATERAL -->
+    <ion-menu contentId="main-content" menuId="principal" type="overlay" side="start">
+      <!-- Encabezado con logo y nombre de la app -->
+      <ion-header>
+        <ion-toolbar color="primary">
+          <div class="menu-encabezado">
+            <img src="assets/img/logo.svg" alt="Logo de ViajesSeguros" />
+            <div>
+              <h2>ViajesSeguros</h2>
+              <p>Viaja tranquilo, llega seguro</p>
+            </div>
+          </div>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content>
+        <ion-list id="menu-opciones" lines="none">
+          <ion-list-header>Navegación</ion-list-header>
+          @for (p of paginas; track p.url) {
+            <ion-menu-toggle [autoHide]="false">
+              <ion-item
+                button
+                routerDirection="root"
+                [routerLink]="p.url"
+                routerLinkActive="seleccionado"
+                [detail]="false"
+              >
+                <ion-icon slot="start" [name]="p.icono"></ion-icon>
+                <ion-label>{{ p.titulo }}</ion-label>
+                @if (p.aviso) {
+                  <ion-badge slot="end" color="danger">{{ p.aviso }}</ion-badge>
+                }
+              </ion-item>
+            </ion-menu-toggle>
+          }
+        </ion-list>
+
+        <ion-list lines="none">
+          <ion-list-header>Cuenta</ion-list-header>
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item button [detail]="false" (click)="mostrarAviso('Perfil: disponible en la próxima versión')">
+              <ion-icon slot="start" name="person-circle-outline"></ion-icon>
+              <ion-label>Mi perfil</ion-label>
+            </ion-item>
+            <ion-item button [detail]="false" (click)="mostrarAviso('Ajustes: disponible en la próxima versión')">
+              <ion-icon slot="start" name="settings-outline"></ion-icon>
+              <ion-label>Ajustes</ion-label>
+            </ion-item>
+            <ion-item button [detail]="false" (click)="mostrarAviso('Sesión cerrada (demostración)')">
+              <ion-icon slot="start" name="log-out-outline" color="danger"></ion-icon>
+              <ion-label color="danger">Cerrar sesión</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+      </ion-content>
+
+      <ion-footer>
+        <div class="menu-marca">AnderSoftware · 829-852-6654</div>
+      </ion-footer>
+    </ion-menu>
+
+    <!-- CONTENIDO PRINCIPAL (aquí se cargan las pantallas) -->
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+  </ion-split-pane>
+</ion-app>

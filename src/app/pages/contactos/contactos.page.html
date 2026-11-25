@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Contactos de confianza</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- GESTO 2: PULL-TO-REFRESH (ion-refresher) -->
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para sincronizar"
+      refreshingSpinner="crescent"
+      refreshingText="Sincronizando contactos...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- COMPONENTE 1: ion-card informativa -->
+  <ion-card class="tarjeta-sos">
+    <ion-card-header>
+      <div class="sos-icono">
+        <ion-icon name="shield-checkmark"></ion-icon>
+      </div>
+      <ion-card-title>Tu red de seguridad</ion-card-title>
+      <ion-card-subtitle>{{ activos }} de {{ contactos.length }} reciben aviso automático</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      Si tocas <strong>SOS</strong> durante un viaje, estas personas reciben tu ubicación en vivo,
+      la placa del vehículo y el nombre del chofer.
+    </ion-card-content>
+  </ion-card>
+
+  <!-- COMPONENTE 2 y 3: ion-list + ion-item-sliding -->
+  <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-label>Mis contactos</ion-label>
+    </ion-list-header>
+
+    @for (c of contactos; track c.id) {
+      <!-- GESTO 1: SWIPE (editar / eliminar) -->
+      <ion-item-sliding #deslizable (ionSwipe)="eliminar(c)">
+        <!-- GESTO 4: LONG-PRESS para menú contextual -->
+        <ion-item appLongPress (longPress)="menuContextual(c)">
+          <ion-avatar slot="start" class="inicial">{{ c.nombre.charAt(0) }}</ion-avatar>
+          <ion-label>
+            <h3>{{ c.nombre }}</h3>
+            <p>{{ c.relacion }} · {{ c.telefono }}</p>
+          </ion-label>
+          <ion-toggle
+            slot="end"
+            [(ngModel)]="c.avisoAutomatico"
+            aria-label="Aviso automático">
+          </ion-toggle>
+        </ion-item>
+
+        <ion-item-options side="end">
+          <ion-item-option color="primary" (click)="editar(c, deslizable)">
+            <ion-icon slot="icon-only" name="create"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="danger" [expandable]="true" (click)="eliminar(c)">
+            <ion-icon slot="icon-only" name="trash"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      <ion-item>
+        <ion-label class="ion-text-center" color="medium">Agrega al menos un contacto con el botón +</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <div class="espacio-fab"></div>
+
+  <!-- COMPONENTE 4: ion-fab para agregar contacto -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="success" (click)="agregar()" aria-label="Agregar contacto">
+      <ion-icon name="person-add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
